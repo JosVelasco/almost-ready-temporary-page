@@ -120,6 +120,7 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 = 1.2.0 =
 * New: The REST API is blocked for visitors while the temporary page is active, so posts and pages can't be read through /wp-json/. Use the `artp_rest_allowed_routes` filter to open specific routes.
 * New: The redirect and the temporary page send no-cache headers, so browsers and proxies don't keep showing them after you turn the mode off.
+* New: The temporary page is labeled "Temporary Page" in the Pages list, like the front page and privacy policy page.
 * Fix: Choosing a different page in Settings now sets the previous page to draft instead of leaving it published.
 * Removed the manual textdomain loading; WordPress.org language packs load automatically.
 

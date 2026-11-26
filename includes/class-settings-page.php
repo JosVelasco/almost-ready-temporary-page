@@ -23,6 +23,22 @@ class ARTP_Settings_Page {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_settings_page' ) );
 		add_action( 'admin_post_artp_save_settings', array( __CLASS__, 'save_settings' ) );
+		add_filter( 'display_post_states', array( __CLASS__, 'add_post_state' ), 10, 2 );
+	}
+
+	/**
+	 * Label the temporary page in the Pages list, like core's "Front Page".
+	 *
+	 * @param string[] $post_states Post state labels.
+	 * @param WP_Post  $post        The post being listed.
+	 * @return string[] Modified post state labels.
+	 */
+	public static function add_post_state( $post_states, $post ) {
+		if ( 'page' === $post->post_type && ARTP_Page_Creator::get_temporary_page_id() === $post->ID ) {
+			$post_states['artp_temporary_page'] = __( 'Temporary Page', 'almost-ready-temporary-page' );
+		}
+
+		return $post_states;
 	}
 
 	/**
