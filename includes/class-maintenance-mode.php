@@ -23,6 +23,7 @@ class ARTP_Maintenance_Mode {
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'show_temporary_page' ) );
 		add_filter( 'request', array( __CLASS__, 'disable_random_redirect' ) );
+		add_filter( 'rest_authentication_errors', array( __CLASS__, 'restrict_rest_api' ), 99 );
 		add_filter( 'wp_robots', array( __CLASS__, 'add_noindex_robots' ) );
 		add_action( 'wp', array( __CLASS__, 'remove_header_footer' ) );
 	}
@@ -49,6 +50,59 @@ class ARTP_Maintenance_Mode {
 		}
 
 		return $query_vars;
+	}
+
+	/**
+	 * Block the REST API for visitors while the temporary page is active.
+	 *
+	 * Without this, visitors could read posts and pages through /wp-json/
+	 * even though the rest of the site shows the temporary page. Logged-in
+	 * users and requests authenticated another way (e.g. application
+	 * passwords) are not affected.
+	 *
+	 * Routes can be opened for visitors with the `artp_rest_allowed_routes`
+	 * filter, e.g. a form plugin's namespace such as '/contact-form-7/v1'.
+	 *
+	 * @param WP_Error|null|true $result Authentication result from earlier callbacks.
+	 * @return WP_Error|null|true Modified authentication result.
+	 */
+	public static function restrict_rest_api( $result ) {
+		// Respect a result another authentication method already returned.
+		if ( null !== $result || is_user_logged_in() ) {
+			return $result;
+		}
+
+		$temporary_page = ARTP_Page_Creator::get_temporary_page();
+		if ( ! $temporary_page || 'publish' !== $temporary_page->post_status ) {
+			return $result;
+		}
+
+		$route = isset( $GLOBALS['wp']->query_vars['rest_route'] ) ? (string) $GLOBALS['wp']->query_vars['rest_route'] : '';
+
+		/**
+		 * Filters the REST API routes visitors can still use while the temporary page is active.
+		 *
+		 * Each entry is a route prefix, e.g. '/contact-form-7/v1' or '/wc/store'.
+		 *
+		 * @since 1.2.0
+		 *
+		 * @param string[] $allowed_routes Route prefixes. Default empty.
+		 * @param string   $route          The requested route.
+		 */
+		$allowed_routes = (array) apply_filters( 'artp_rest_allowed_routes', array(), $route );
+
+		foreach ( $allowed_routes as $allowed_route ) {
+			$allowed_route = '/' . trim( (string) $allowed_route, '/' );
+			if ( $route === $allowed_route || 0 === strpos( $route, trailingslashit( $allowed_route ) ) ) {
+				return $result;
+			}
+		}
+
+		return new WP_Error(
+			'artp_rest_unavailable',
+			__( 'The REST API is unavailable while the site is in Almost Ready mode.', 'almost-ready-temporary-page' ),
+			array( 'status' => rest_authorization_required_code() )
+		);
 	}
 
 	/**
