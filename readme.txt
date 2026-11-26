@@ -4,7 +4,7 @@ Tags: temporary page, coming soon, maintenance mode, blocks, under construction
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ Almost Ready Temporary Page is a simple plugin that shows a friendly temporary p
 
 = How do I customize the temporary page? =
 
-Go to Pages > All Pages in your WordPress admin and click "Edit" on the "Almost Ready" page. You can change the text, add images, modify colors, and rearrange the layout using the block editor - just like editing any other page.
+Go to Pages > All Pages in your WordPress admin and click "Edit" on the page labeled "Temporary Page" ("Almost Ready" unless you renamed it or chose another). It's a regular page edited in the block editor, not a template in the Site Editor. You can change the text, add images, modify colors, and rearrange the layout using the block editor - just like editing any other page.
 
 = Can I preview what visitors see? =
 
@@ -72,7 +72,7 @@ Absolutely. You and anyone else who is logged in can access everything normally 
 
 = What about search engines? =
 
-The plugin tells search engines not to index the temporary page, so it won't hurt your SEO. When you deactivate it, your normal site pages will be crawled again.
+The plugin tells search engines not to index the temporary page, so it won't hurt your SEO. When you deactivate the plugin or turn the temporary page off, your normal site pages will be crawled again.
 
 = Do I need to know any code? =
 
@@ -113,7 +113,8 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 
 1. The friendly temporary page that visitors see
 2. Easy customization through WordPress's native block editor
-3. Simple plugin activation - no settings required
+3. The admin notice while the temporary page is active, with quick links to edit the page, turn it off or open Settings, and the page labeled "Temporary Page" in the Pages list
+4. Settings > Almost Ready: turn the temporary page on or off and choose which page visitors see
 
 == Changelog ==
 
@@ -155,6 +156,9 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 * Smart user detection
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Blocks the REST API for visitors while the temporary page is active, and stops turning the mode off from unpublishing your own pages.
 
 = 1.1.3 =
 Recommended before updating to WordPress 7.2: stops /random/ from revealing post URLs to visitors while the temporary page is active.

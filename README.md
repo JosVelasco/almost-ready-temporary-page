@@ -38,7 +38,7 @@ A simple WordPress plugin that displays a customizable temporary page to visitor
 
 ## Customization
 
-To customize the page, go to Pages > All Pages and edit "Almost Ready" using the WordPress block editor.
+To customize the page, go to Pages > All Pages and edit the page labeled "Temporary Page" ("Almost Ready" by default) using the WordPress block editor. It's a regular page, not a template in the Site Editor.
 
 You can also rename the page to anything you like — the plugin tracks it by ID, not by slug.
 
