@@ -38,6 +38,7 @@ require_once ARTP_PLUGIN_DIR . 'includes/class-admin-notice.php';
  */
 function artp_activate_plugin() {
 	ARTP_Page_Creator::create_temporary_page();
+	ARTP_Page_Creator::activate_temporary_page();
 	flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'artp_activate_plugin' );
@@ -73,7 +74,7 @@ add_action( 'plugins_loaded', 'artp_init' );
 function artp_add_action_links( $links ) {
 	$page = ARTP_Page_Creator::get_temporary_page();
 
-	if ( $page && 'publish' === $page->post_status ) {
+	if ( $page && ARTP_Page_Creator::is_active() ) {
 		$primary_link = sprintf(
 			'<a href="%s">%s</a>',
 			esc_url( get_edit_post_link( $page->ID ) ),

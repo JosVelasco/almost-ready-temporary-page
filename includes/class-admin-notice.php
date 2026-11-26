@@ -43,7 +43,7 @@ class ARTP_Admin_Notice {
 
 		$temporary_page = ARTP_Page_Creator::get_temporary_page();
 
-		if ( ! $temporary_page || 'publish' !== $temporary_page->post_status ) {
+		if ( ! $temporary_page || ! ARTP_Page_Creator::is_active() ) {
 			return;
 		}
 
@@ -85,7 +85,7 @@ class ARTP_Admin_Notice {
 		}
 
 		$temporary_page = ARTP_Page_Creator::get_temporary_page();
-		if ( ! $temporary_page || 'publish' !== $temporary_page->post_status ) {
+		if ( ! $temporary_page || ! ARTP_Page_Creator::is_active() ) {
 			return;
 		}
 

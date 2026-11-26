@@ -72,7 +72,7 @@ class ARTP_Settings_Page {
 		}
 
 		$temporary_page   = ARTP_Page_Creator::get_temporary_page();
-		$is_active        = $temporary_page && 'publish' === $temporary_page->post_status;
+		$is_active        = ARTP_Page_Creator::is_active();
 		$current_page_id  = ARTP_Page_Creator::get_temporary_page_id();
 
 		// Get all pages (published and draft) for the selector dropdown.
@@ -144,7 +144,7 @@ class ARTP_Settings_Page {
 								<?php endforeach; ?>
 							</select>
 							<p class="description">
-								<?php esc_html_e( 'Choose which page visitors will see. A draft page is published when activated. When you switch away from the default Almost Ready page, it is set to draft.', 'almost-ready-temporary-page' ); ?>
+								<?php esc_html_e( 'Choose which page visitors will see. A draft page is published when activated. The default Almost Ready page goes back to draft when it is not in use; a page you choose keeps its status, unless it was a draft the plugin published.', 'almost-ready-temporary-page' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -187,22 +187,18 @@ class ARTP_Settings_Page {
 		update_option( 'artp_delete_on_uninstall', $delete_on_uninstall ? '1' : '' );
 
 		if ( $page_changed ) {
-			// Move the plugin's own page to draft so it doesn't stay public and untracked.
+			// Draft the old page if the plugin made it public, so it doesn't stay public and untracked.
 			// A page the user chose keeps its status, since it may hold real content.
-			if ( ARTP_Page_Creator::is_plugin_page( $old_page_id ) ) {
-				ARTP_Page_Creator::deactivate_temporary_page();
-			}
+			ARTP_Page_Creator::retire_page( $old_page_id );
 			ARTP_Page_Creator::set_temporary_page_id( $page_id );
 		}
 
 		if ( $activate ) {
-			// Always publish when the user explicitly activates.
 			ARTP_Page_Creator::activate_temporary_page();
-		} elseif ( ! $page_changed ) {
-			// Only deactivate when the page assignment itself didn't change.
+		} else {
+			// Only pages the plugin made public go back to draft; others keep their status.
 			ARTP_Page_Creator::deactivate_temporary_page();
 		}
-		// If the page changed and activate is unchecked, leave the new page's status as-is.
 
 		$redirect_args = array( 'saved' => '1' );
 		if ( $activate ) {

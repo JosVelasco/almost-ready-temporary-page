@@ -43,9 +43,7 @@ class ARTP_Maintenance_Mode {
 			return $query_vars;
 		}
 
-		$temporary_page = ARTP_Page_Creator::get_temporary_page();
-
-		if ( $temporary_page && 'publish' === $temporary_page->post_status ) {
+		if ( ARTP_Page_Creator::is_active() ) {
 			unset( $query_vars['random'] );
 		}
 
@@ -72,8 +70,7 @@ class ARTP_Maintenance_Mode {
 			return $result;
 		}
 
-		$temporary_page = ARTP_Page_Creator::get_temporary_page();
-		if ( ! $temporary_page || 'publish' !== $temporary_page->post_status ) {
+		if ( ! ARTP_Page_Creator::is_active() ) {
 			return $result;
 		}
 
@@ -145,7 +142,7 @@ class ARTP_Maintenance_Mode {
 		// Get the temporary page.
 		$temporary_page = ARTP_Page_Creator::get_temporary_page();
 
-		if ( ! $temporary_page || 'publish' !== $temporary_page->post_status ) {
+		if ( ! $temporary_page || ! ARTP_Page_Creator::is_active() ) {
 			return;
 		}
 
@@ -157,13 +154,29 @@ class ARTP_Maintenance_Mode {
 	}
 
 	/**
+	 * Whether the current request shows the temporary page as a temporary page.
+	 *
+	 * True while the mode is on. While it is off, only the plugin's own page
+	 * keeps the blank layout (e.g. for previews); a page the user chose is
+	 * back to being a normal page with the theme's header, footer and indexing.
+	 *
+	 * @return bool
+	 */
+	private static function is_temporary_page_view() {
+		$page_id = ARTP_Page_Creator::get_temporary_page_id();
+		if ( ! $page_id || ! is_page( $page_id ) ) {
+			return false;
+		}
+
+		return ARTP_Page_Creator::is_active() || ARTP_Page_Creator::is_plugin_page( $page_id );
+	}
+
+	/**
 	 * Remove header and footer from the temporary page.
 	 */
 	public static function remove_header_footer() {
-		$page_id = ARTP_Page_Creator::get_temporary_page_id();
-
 		// Only apply to the temporary page.
-		if ( ! $page_id || ! is_page( $page_id ) ) {
+		if ( ! self::is_temporary_page_view() ) {
 			return;
 		}
 
@@ -226,8 +239,7 @@ class ARTP_Maintenance_Mode {
 	 * @return string Modified template path.
 	 */
 	public static function custom_template( $template ) {
-		$page_id = ARTP_Page_Creator::get_temporary_page_id();
-		if ( $page_id && is_page( $page_id ) ) {
+		if ( self::is_temporary_page_view() ) {
 			$custom_template = ARTP_PLUGIN_DIR . 'templates/temporary-page-template.php';
 			if ( file_exists( $custom_template ) ) {
 				return $custom_template;
@@ -243,8 +255,7 @@ class ARTP_Maintenance_Mode {
 	 * @return array Modified robots directives.
 	 */
 	public static function add_noindex_robots( $robots ) {
-		$page_id = ARTP_Page_Creator::get_temporary_page_id();
-		if ( $page_id && is_page( $page_id ) ) {
+		if ( self::is_temporary_page_view() ) {
 			$robots['noindex']  = true;
 			$robots['nofollow'] = true;
 		}

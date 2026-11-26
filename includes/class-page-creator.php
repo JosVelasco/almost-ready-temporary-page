@@ -39,6 +39,20 @@ class ARTP_Page_Creator {
 	const META_PLUGIN_PAGE = '_artp_temporary_page';
 
 	/**
+	 * Option that stores whether the mode is on ('1') or off ('0').
+	 *
+	 * @var string
+	 */
+	const OPTION_ACTIVE = 'artp_active';
+
+	/**
+	 * Meta key that marks a user's draft page the plugin published on activation.
+	 *
+	 * @var string
+	 */
+	const META_PUBLISHED_BY_PLUGIN = '_artp_published_by_plugin';
+
+	/**
 	 * Whether a page is the one the plugin created (not a page the user chose).
 	 *
 	 * @param int $page_id Page ID.
@@ -102,14 +116,7 @@ class ARTP_Page_Creator {
 		if ( $existing_id ) {
 			$page = get_post( $existing_id );
 			if ( $page && 'page' === $page->post_type && 'trash' !== $page->post_status ) {
-				if ( 'draft' === $page->post_status ) {
-					wp_update_post(
-						array(
-							'ID'          => $existing_id,
-							'post_status' => 'publish',
-						)
-					);
-				}
+				// activate_temporary_page() publishes it and remembers doing so.
 				return $existing_id;
 			}
 		}
@@ -153,7 +160,22 @@ class ARTP_Page_Creator {
 	}
 
 	/**
-	 * Publish the temporary page (activate maintenance mode).
+	 * Whether visitors are currently sent to the temporary page.
+	 *
+	 * @return bool
+	 */
+	public static function is_active() {
+		$page = self::get_temporary_page();
+		if ( ! $page || 'publish' !== $page->post_status ) {
+			return false;
+		}
+
+		// Installs from before 1.2.0 have no flag; the page status decides.
+		return '0' !== get_option( self::OPTION_ACTIVE, '1' );
+	}
+
+	/**
+	 * Publish the temporary page and turn the mode on.
 	 */
 	public static function activate_temporary_page() {
 		$page = self::get_temporary_page();
@@ -164,22 +186,48 @@ class ARTP_Page_Creator {
 					'post_status' => 'publish',
 				)
 			);
+			// Remember that we published it, so turning the mode off can undo it.
+			update_post_meta( $page->ID, self::META_PUBLISHED_BY_PLUGIN, '1' );
 		}
+		update_option( self::OPTION_ACTIVE, '1' );
 	}
 
 	/**
-	 * Set the temporary page to draft (deactivate maintenance mode).
+	 * Turn the mode off.
+	 *
+	 * The plugin's own page goes back to draft. A page the user chose stays
+	 * as it is, since it may hold real content.
 	 */
 	public static function deactivate_temporary_page() {
-		$page = self::get_temporary_page();
-		if ( $page && 'publish' === $page->post_status ) {
-			wp_update_post(
-				array(
-					'ID'          => $page->ID,
-					'post_status' => 'draft',
-				)
-			);
+		update_option( self::OPTION_ACTIVE, '0' );
+		self::retire_page( self::get_temporary_page_id() );
+	}
+
+	/**
+	 * Set a page to draft if the plugin made it public.
+	 *
+	 * That is the plugin's own page, or a draft page the plugin published
+	 * when it was activated. Pages that were already published are left alone.
+	 *
+	 * @param int $page_id Page ID.
+	 */
+	public static function retire_page( $page_id ) {
+		if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) {
+			return;
 		}
+
+		$published_by_plugin = '1' === get_post_meta( $page_id, self::META_PUBLISHED_BY_PLUGIN, true );
+		if ( ! self::is_plugin_page( $page_id ) && ! $published_by_plugin ) {
+			return;
+		}
+
+		delete_post_meta( $page_id, self::META_PUBLISHED_BY_PLUGIN );
+		wp_update_post(
+			array(
+				'ID'          => $page_id,
+				'post_status' => 'draft',
+			)
+		);
 	}
 
 	/**

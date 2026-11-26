@@ -64,7 +64,7 @@ Yes! Either log out of WordPress or open a private/incognito browser window to s
 
 = Will this affect my website permanently? =
 
-Not at all. When you deactivate the plugin, your website returns to normal immediately. The temporary page becomes hidden (saved as a draft) but isn't deleted, so you can reactivate the plugin anytime.
+Not at all. When you deactivate the plugin or turn the temporary page off, your website returns to normal immediately. The default "Almost Ready" page is saved as a draft but isn't deleted, so you can turn it back on anytime. If you chose one of your own pages instead, it becomes a regular page again. It is only set back to draft if it was a draft that the plugin published.
 
 = Can I still access my admin area? =
 
@@ -103,7 +103,7 @@ If a plugin needs a REST route for visitors, such as a contact form on the tempo
 
 = What happens to the old page when I choose a different one? =
 
-If you switch away from the default "Almost Ready" page the plugin created, it is set to draft so it doesn't stay public. A page you chose yourself keeps its status, because it may have real content. Nothing is deleted.
+If you switch away from the default "Almost Ready" page the plugin created, it is set to draft so it doesn't stay public. A page you chose yourself keeps its status, because it may have real content, both when you switch pages and when you turn the temporary page off. The exception is a draft that the plugin published for you: it goes back to draft. Nothing is deleted.
 
 = What makes this different from other maintenance plugins? =
 
@@ -121,7 +121,8 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 * New: The REST API is blocked for visitors while the temporary page is active, so posts and pages can't be read through /wp-json/. Use the `artp_rest_allowed_routes` filter to open specific routes.
 * New: The redirect and the temporary page send no-cache headers, so browsers and proxies don't keep showing them after you turn the mode off.
 * New: The temporary page is labeled "Temporary Page" in the Pages list, like the front page and privacy policy page.
-* Fix: Choosing a different page in Settings now sets the default "Almost Ready" page to draft instead of leaving it published. Pages you chose yourself keep their status.
+* Fix: Choosing a different page in Settings now sets the default "Almost Ready" page to draft instead of leaving it published.
+* Change: Turning the temporary page off, or switching away from it, no longer unpublishes a page you chose yourself, unless it was a draft the plugin published. The default "Almost Ready" page still goes to draft. On/off is now stored as its own setting; existing sites keep their current state.
 * Removed the manual textdomain loading; WordPress.org language packs load automatically.
 
 = 1.1.3 =
