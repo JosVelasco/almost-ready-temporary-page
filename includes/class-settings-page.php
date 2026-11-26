@@ -144,7 +144,7 @@ class ARTP_Settings_Page {
 								<?php endforeach; ?>
 							</select>
 							<p class="description">
-								<?php esc_html_e( 'Choose which page visitors will see. A draft page is published when activated. When you switch pages, the previous one is set to draft.', 'almost-ready-temporary-page' ); ?>
+								<?php esc_html_e( 'Choose which page visitors will see. A draft page is published when activated. When you switch away from the default Almost Ready page, it is set to draft.', 'almost-ready-temporary-page' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -187,9 +187,11 @@ class ARTP_Settings_Page {
 		update_option( 'artp_delete_on_uninstall', $delete_on_uninstall ? '1' : '' );
 
 		if ( $page_changed ) {
-			// Move the previous page to draft so it doesn't stay public and untracked.
-			// Same as deactivating: the page is kept, only unpublished.
-			ARTP_Page_Creator::deactivate_temporary_page();
+			// Move the plugin's own page to draft so it doesn't stay public and untracked.
+			// A page the user chose keeps its status, since it may hold real content.
+			if ( ARTP_Page_Creator::is_plugin_page( $old_page_id ) ) {
+				ARTP_Page_Creator::deactivate_temporary_page();
+			}
 			ARTP_Page_Creator::set_temporary_page_id( $page_id );
 		}
 

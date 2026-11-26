@@ -32,6 +32,23 @@ class ARTP_Page_Creator {
 	const OPTION_PAGE_ID = 'artp_page_id';
 
 	/**
+	 * Meta key that marks the page the plugin created.
+	 *
+	 * @var string
+	 */
+	const META_PLUGIN_PAGE = '_artp_temporary_page';
+
+	/**
+	 * Whether a page is the one the plugin created (not a page the user chose).
+	 *
+	 * @param int $page_id Page ID.
+	 * @return bool
+	 */
+	public static function is_plugin_page( $page_id ) {
+		return $page_id && '1' === get_post_meta( $page_id, self::META_PLUGIN_PAGE, true );
+	}
+
+	/**
 	 * Get the stored temporary page ID.
 	 *
 	 * @return int Page ID, or 0 if not set.
@@ -122,7 +139,7 @@ class ARTP_Page_Creator {
 				'post_type'    => 'page',
 				'post_author'  => get_current_user_id(),
 				'meta_input'   => array(
-					'_artp_temporary_page' => '1',
+					self::META_PLUGIN_PAGE => '1',
 					'_wp_page_template'    => 'blank',
 				),
 			)
