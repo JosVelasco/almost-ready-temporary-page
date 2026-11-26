@@ -23,6 +23,7 @@ A simple WordPress plugin that displays a customizable temporary page to visitor
 * **Settings Page** - Activate/deactivate and assign any page directly from Settings > Almost Ready
 * **Rename Freely** - Rename the page title and slug without breaking anything — the plugin tracks it by ID
 * **SEO Friendly** - Tells search engines not to index the temporary page
+* **Private Content** - Blocks the REST API for visitors while active (open routes with the `artp_rest_allowed_routes` filter)
 * **Theme Compatible** - Works with any WordPress theme
 * **Clean Removal** - When deactivated, everything returns to normal
 * **Clean Uninstall** - Optionally delete all plugin data when uninstalling (the page itself is kept)
