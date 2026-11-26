@@ -65,13 +65,13 @@ class ARTP_Admin_Notice {
 						<span class="dashicons dashicons-edit"></span>
 						<?php esc_html_e( 'Edit Temporary Page', 'almost-ready-temporary-page' ); ?>
 					</a>
-					<a href="<?php echo esc_url( ARTP_Settings_Page::get_settings_url() ); ?>" class="artp-dropdown-item">
-						<span class="dashicons dashicons-admin-generic"></span>
-						<?php esc_html_e( 'Settings', 'almost-ready-temporary-page' ); ?>
-					</a>
 					<a href="#" class="artp-dropdown-item artp-deactivate-link">
 						<span class="dashicons dashicons-hidden"></span>
 						<?php esc_html_e( 'Deactivate Temporary Page', 'almost-ready-temporary-page' ); ?>
+					</a>
+					<a href="<?php echo esc_url( ARTP_Settings_Page::get_settings_url() ); ?>" class="artp-dropdown-item">
+						<span class="dashicons dashicons-admin-generic"></span>
+						<?php esc_html_e( 'Settings', 'almost-ready-temporary-page' ); ?>
 					</a>
 				</div>
 			</p>
