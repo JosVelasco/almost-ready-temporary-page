@@ -149,7 +149,9 @@ class ARTP_Maintenance_Mode {
 			return;
 		}
 
-		// Redirect to the temporary page.
+		// Redirect to the temporary page. Keep browsers and proxies from caching
+		// the redirect, so visitors reach the real site once it is turned off.
+		nocache_headers();
 		wp_safe_redirect( get_permalink( $temporary_page->ID ), 302 );
 		exit;
 	}
@@ -164,6 +166,9 @@ class ARTP_Maintenance_Mode {
 		if ( ! $page_id || ! is_page( $page_id ) ) {
 			return;
 		}
+
+		// The temporary page is short-lived; don't let browsers or proxies keep it.
+		nocache_headers();
 
 		// Remove theme support for various features to prevent header/footer rendering.
 		add_filter( 'show_admin_bar', '__return_false' );
