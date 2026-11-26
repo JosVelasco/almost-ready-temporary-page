@@ -9,7 +9,6 @@
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: almost-ready-temporary-page
- * Domain Path: /languages
  *
  * @package AlmostReadyTemporaryPage
  */
@@ -56,7 +55,6 @@ register_deactivation_hook( __FILE__, 'artp_deactivate_plugin' );
  * Initialize the temporary page functionality.
  */
 function artp_init() {
-	load_plugin_textdomain( 'almost-ready-temporary-page', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	ARTP_Maintenance_Mode::init();
 	ARTP_Admin_Notice::init();
 	ARTP_Settings_Page::init();
