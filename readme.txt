@@ -14,6 +14,8 @@ A simple plugin that displays a customizable temporary page to visitors while yo
 
 Almost Ready Temporary Page is a simple plugin that shows a friendly temporary page to visitors while you work on your WordPress site. Unlike other plugins, it uses **native WordPress core blocks** — no custom builders or proprietary templates required.
 
+https://www.youtube.com/watch?v=ohvNAfx4KH0
+
 **What it does:**
 
 * Creates a simple temporary page automatically when activated
