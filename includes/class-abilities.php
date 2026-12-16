@@ -258,9 +258,8 @@ class ARTP_Abilities {
 	 */
 	public static function set_page( $input ) {
 		$page_id = isset( $input['page_id'] ) ? (int) $input['page_id'] : 0;
-		$page    = $page_id ? get_post( $page_id ) : null;
 
-		if ( ! $page || 'page' !== $page->post_type || ! in_array( $page->post_status, array( 'publish', 'draft' ), true ) ) {
+		if ( ! ARTP_Page_Creator::is_usable_page( $page_id ) ) {
 			return new WP_Error( 'artp_invalid_page', __( 'That is not a published or draft page.', 'almost-ready-temporary-page' ) );
 		}
 

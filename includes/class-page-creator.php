@@ -64,6 +64,7 @@ class ARTP_Page_Creator {
 	 * Hook into page status changes made outside the plugin.
 	 */
 	public static function init() {
+		self::maybe_migrate();
 		add_action( 'transition_post_status', array( __CLASS__, 'on_page_status_change' ), 10, 3 );
 	}
 
@@ -176,8 +177,8 @@ class ARTP_Page_Creator {
 	/**
 	 * Get the temporary page post object.
 	 *
-	 * Looks up by stored ID first. Falls back to slug lookup for migration
-	 * from older installs that did not store the ID.
+	 * Only reads: installs that predate the stored ID are migrated once by
+	 * maybe_migrate().
 	 *
 	 * @return WP_Post|null The temporary page post object or null.
 	 */
@@ -192,16 +193,35 @@ class ARTP_Page_Creator {
 
 			// The stored page was trashed or deleted. Don't switch to another page
 			// behind the user's back; the admin notice tells them instead.
-			return null;
 		}
 
-		// Migration fallback for installs from before the ID was stored: look up by the original slug.
+		return null;
+	}
+
+	/**
+	 * Store the page ID for installs from before 1.1.0, which found the page by its slug.
+	 *
+	 * Runs once: afterwards the option exists, even if it is 0.
+	 */
+	public static function maybe_migrate() {
+		if ( false !== get_option( self::OPTION_PAGE_ID ) ) {
+			return;
+		}
+
 		$page = get_page_by_path( self::PAGE_SLUG );
-		if ( $page ) {
-			update_option( self::OPTION_PAGE_ID, $page->ID );
-		}
+		add_option( self::OPTION_PAGE_ID, $page ? $page->ID : 0 );
+	}
 
-		return $page;
+	/**
+	 * Whether a page can be used as the temporary page.
+	 *
+	 * @param int $page_id Page ID.
+	 * @return bool
+	 */
+	public static function is_usable_page( $page_id ) {
+		$page = $page_id ? get_post( $page_id ) : null;
+
+		return $page && 'page' === $page->post_type && in_array( $page->post_status, array( 'publish', 'draft' ), true );
 	}
 
 	/**

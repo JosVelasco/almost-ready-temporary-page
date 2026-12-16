@@ -149,6 +149,8 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 * New: The `artp_activated` and `artp_deactivated` actions fire when the temporary page turns on or off, so other plugins can react, for example to clear a page cache at launch.
 * New: If the temporary page is trashed or unpublished while the mode is on, an admin warning says the site is public and offers to show a temporary page again or keep the site public.
 * Fix: Trashing the page you chose no longer silently switches the plugin to its default page.
+* Improved: The page selector in Settings lists up to 500 pages (filter `artp_settings_page_limit`). Sites with more get a field to enter a page ID.
+* Improved: Looking up the temporary page no longer writes to the database; installs from before 1.1.0 are migrated once instead.
 
 = 1.2.1 =
 * Fix: With a block theme, a temporary page using grid, row or custom-width layouts now looks the same as in the editor. The layout styles those blocks need were missing on the temporary page.

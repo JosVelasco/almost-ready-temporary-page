@@ -75,19 +75,40 @@ class ARTP_Settings_Page {
 		$is_active        = ARTP_Page_Creator::is_active();
 		$current_page_id  = ARTP_Page_Creator::get_temporary_page_id();
 
-		// Get all pages (published and draft) for the selector dropdown.
-		$pages = get_posts(
+		/**
+		 * Filters how many pages the page selector lists.
+		 *
+		 * Sites with more pages get a field to enter a page ID instead.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param int $limit Number of pages. Default 500.
+		 */
+		$limit = max( 1, (int) apply_filters( 'artp_settings_page_limit', 500 ) );
+
+		// Published and draft pages for the selector, without loading their meta or terms.
+		$query = new WP_Query(
 			array(
-				'post_type'      => 'page',
-				'post_status'    => array( 'publish', 'draft' ),
-				'posts_per_page' => -1,
-				'orderby'        => 'title',
-				'order'          => 'ASC',
+				'post_type'              => 'page',
+				'post_status'            => array( 'publish', 'draft' ),
+				'posts_per_page'         => $limit,
+				'orderby'                => 'title',
+				'order'                  => 'ASC',
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
 			)
 		);
+		$pages     = $query->posts;
+		$truncated = $query->found_posts > count( $pages );
+
+		// Always list the current page, even past the limit.
+		if ( $temporary_page && ! in_array( $temporary_page->ID, wp_list_pluck( $pages, 'ID' ), true ) ) {
+			array_unshift( $pages, $temporary_page );
+		}
 
 		$saved     = isset( $_GET['saved'] ) ? (int) $_GET['saved'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$activated = isset( $_GET['activated'] ) ? (int) $_GET['activated'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$invalid   = isset( $_GET['invalid_page'] ) ? (int) $_GET['invalid_page'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Almost Ready Settings', 'almost-ready-temporary-page' ); ?></h1>
@@ -110,6 +131,12 @@ class ARTP_Settings_Page {
 							<?php esc_html_e( 'Settings saved.', 'almost-ready-temporary-page' ); ?>
 						<?php endif; ?>
 					</p>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( $invalid ) : ?>
+				<div class="notice notice-error is-dismissible">
+					<p><?php esc_html_e( 'That page ID is not a published or draft page, so the page was not changed.', 'almost-ready-temporary-page' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -143,6 +170,17 @@ class ARTP_Settings_Page {
 									</option>
 								<?php endforeach; ?>
 							</select>
+							<?php if ( $truncated ) : ?>
+								<p>
+									<label for="artp_page_id_other">
+										<?php
+										/* translators: %d: number of pages listed */
+										echo esc_html( sprintf( __( 'Only the first %d pages are listed. To use another page, enter its ID:', 'almost-ready-temporary-page' ), count( $query->posts ) ) );
+										?>
+									</label>
+									<input type="number" min="1" class="small-text" name="artp_page_id_other" id="artp_page_id_other">
+								</p>
+							<?php endif; ?>
 							<p class="description">
 								<?php esc_html_e( 'Choose which page visitors will see. A draft page is published when activated. The default Almost Ready page goes back to draft when it is not in use; a page you choose keeps its status, unless it was a draft the plugin published.', 'almost-ready-temporary-page' ); ?>
 							</p>
@@ -180,6 +218,13 @@ class ARTP_Settings_Page {
 
 		$activate             = isset( $_POST['artp_active'] ) && '1' === $_POST['artp_active'];
 		$page_id              = isset( $_POST['artp_page_id'] ) ? (int) $_POST['artp_page_id'] : 0;
+		if ( ! empty( $_POST['artp_page_id_other'] ) ) {
+			$page_id = (int) $_POST['artp_page_id_other'];
+		}
+		$invalid_page = $page_id && ! ARTP_Page_Creator::is_usable_page( $page_id );
+		if ( $invalid_page ) {
+			$page_id = 0;
+		}
 		$delete_on_uninstall  = isset( $_POST['artp_delete_on_uninstall'] ) && '1' === $_POST['artp_delete_on_uninstall'];
 		$old_page_id          = ARTP_Page_Creator::get_temporary_page_id();
 		$page_changed         = $page_id && $page_id !== $old_page_id;
@@ -203,6 +248,9 @@ class ARTP_Settings_Page {
 		);
 
 		$redirect_args = array( 'saved' => '1' );
+		if ( $invalid_page ) {
+			$redirect_args['invalid_page'] = '1';
+		}
 		if ( $activate ) {
 			$redirect_args['activated'] = '1';
 		}

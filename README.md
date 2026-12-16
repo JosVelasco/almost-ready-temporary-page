@@ -68,6 +68,7 @@ All of them require the `manage_options` capability. REST: `/wp-json/wp-abilitie
 
 - `artp_activated( int $page_id )` fires when visitors start seeing the temporary page.
 - `artp_deactivated( int $page_id )` fires when the site becomes public, including when the temporary page is trashed or unpublished while the mode is on. Use it to purge a page cache at launch.
+- `artp_settings_page_limit` (filter, default 500) sets how many pages the Settings selector lists; past it, a field takes a page ID.
 - `artp_rest_allowed_routes` (filter) opens REST routes for visitors while the temporary page is active.
 
 ## License
