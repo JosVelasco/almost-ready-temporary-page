@@ -186,17 +186,21 @@ class ARTP_Settings_Page {
 
 		update_option( 'artp_delete_on_uninstall', $delete_on_uninstall ? '1' : '' );
 
-		if ( $page_changed ) {
-			// A page the user chose keeps its status, since it may hold real content.
-			ARTP_Page_Creator::use_page( $page_id );
-		}
+		ARTP_Page_Creator::track(
+			function () use ( $page_changed, $page_id, $activate ) {
+				if ( $page_changed ) {
+					// A page the user chose keeps its status, since it may hold real content.
+					ARTP_Page_Creator::use_page( $page_id );
+				}
 
-		if ( $activate ) {
-			ARTP_Page_Creator::activate_temporary_page();
-		} else {
-			// Only pages the plugin made public go back to draft; others keep their status.
-			ARTP_Page_Creator::deactivate_temporary_page();
-		}
+				if ( $activate ) {
+					ARTP_Page_Creator::activate_temporary_page();
+				} else {
+					// Only pages the plugin made public go back to draft; others keep their status.
+					ARTP_Page_Creator::deactivate_temporary_page();
+				}
+			}
+		);
 
 		$redirect_args = array( 'saved' => '1' );
 		if ( $activate ) {

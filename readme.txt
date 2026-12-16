@@ -119,6 +119,18 @@ Yes, on WordPress 6.9 or later. The plugin registers abilities with the WordPres
 
 Only administrators (users who can manage options) can use them. Turning the temporary page on or off accepts `dry_run`, which reports what would change without changing anything. The abilities are also available through the REST API at `/wp-json/wp-abilities/v1/`.
 
+= Can another plugin react when the site launches? =
+
+Yes. The plugin fires `artp_activated` when visitors start seeing the temporary page and `artp_deactivated` when the site becomes public, whether that happens from Settings, the admin notice, an AI assistant, or because the temporary page was trashed. For example, to clear a page cache when the site launches:
+
+`add_action( 'artp_deactivated', function () {
+	// Purge your cache here.
+} );`
+
+= What if the temporary page is trashed or unpublished? =
+
+Visitors then see your site, so the plugin shows a warning in the admin with two options: choose a temporary page again, or keep the site public.
+
 = What makes this different from other maintenance plugins? =
 
 Almost Ready Temporary Page is the only plugin that uses native WordPress core blocks for the temporary page. Other plugins use custom builders or proprietary templates. This means your page is lightweight, future-proof, and works exactly like any other WordPress page.
@@ -134,6 +146,9 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 
 = 1.3.0 =
 * New: AI assistants and other tools can manage the temporary page through the WordPress Abilities API (WordPress 6.9+): check its status, list and choose the page, and turn it on or off, with a dry run option. Only administrators can use them.
+* New: The `artp_activated` and `artp_deactivated` actions fire when the temporary page turns on or off, so other plugins can react, for example to clear a page cache at launch.
+* New: If the temporary page is trashed or unpublished while the mode is on, an admin warning says the site is public and offers to show a temporary page again or keep the site public.
+* Fix: Trashing the page you chose no longer silently switches the plugin to its default page.
 
 = 1.2.1 =
 * Fix: With a block theme, a temporary page using grid, row or custom-width layouts now looks the same as in the editor. The layout styles those blocks need were missing on the temporary page.

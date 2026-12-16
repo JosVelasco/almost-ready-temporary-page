@@ -64,6 +64,12 @@ On WordPress 6.9 or later the plugin registers these abilities, so an AI assista
 
 All of them require the `manage_options` capability. REST: `/wp-json/wp-abilities/v1/abilities/<name>/run`.
 
+## Hooks
+
+- `artp_activated( int $page_id )` fires when visitors start seeing the temporary page.
+- `artp_deactivated( int $page_id )` fires when the site becomes public, including when the temporary page is trashed or unpublished while the mode is on. Use it to purge a page cache at launch.
+- `artp_rest_allowed_routes` (filter) opens REST routes for visitors while the temporary page is active.
+
 ## License
 
 GPL v2 or later

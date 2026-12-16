@@ -53,6 +53,99 @@ class ARTP_Page_Creator {
 	const META_PUBLISHED_BY_PLUGIN = '_artp_published_by_plugin';
 
 	/**
+	 * True while the plugin itself changes the mode, so the post status hook
+	 * doesn't announce the same change twice.
+	 *
+	 * @var bool
+	 */
+	private static $changing = false;
+
+	/**
+	 * Hook into page status changes made outside the plugin.
+	 */
+	public static function init() {
+		add_action( 'transition_post_status', array( __CLASS__, 'on_page_status_change' ), 10, 3 );
+	}
+
+	/**
+	 * Run a change and announce it if visitors now see something else.
+	 *
+	 * Wrap several steps in one call so a page switch followed by turning the
+	 * mode on is announced once, not as off-then-on.
+	 *
+	 * @param callable $change The change.
+	 */
+	public static function track( $change ) {
+		if ( self::$changing ) {
+			$change();
+			return;
+		}
+
+		$was_active     = self::is_active();
+		self::$changing = true;
+		try {
+			$change();
+		} finally {
+			self::$changing = false;
+		}
+		self::announce( $was_active );
+	}
+
+	/**
+	 * Fire artp_activated or artp_deactivated if the mode changed.
+	 *
+	 * @param bool $was_active Whether visitors saw the temporary page before.
+	 */
+	private static function announce( $was_active ) {
+		$is_active = self::is_active();
+		if ( $is_active === $was_active ) {
+			return;
+		}
+
+		$page_id = self::get_temporary_page_id();
+		if ( $is_active ) {
+			/**
+			 * Fires when visitors start seeing the temporary page instead of the site.
+			 *
+			 * @since 1.3.0
+			 *
+			 * @param int $page_id ID of the temporary page.
+			 */
+			do_action( 'artp_activated', $page_id );
+		} else {
+			/**
+			 * Fires when the site becomes public again, for example to purge a page cache.
+			 *
+			 * This includes the temporary page being trashed or unpublished while the
+			 * mode is on, which also makes the site public.
+			 *
+			 * @since 1.3.0
+			 *
+			 * @param int $page_id ID of the page that was the temporary page.
+			 */
+			do_action( 'artp_deactivated', $page_id );
+		}
+	}
+
+	/**
+	 * Announce mode changes caused by trashing, unpublishing or republishing the temporary page.
+	 *
+	 * @param string  $new_status New post status.
+	 * @param string  $old_status Old post status.
+	 * @param WP_Post $post       Post.
+	 */
+	public static function on_page_status_change( $new_status, $old_status, $post ) {
+		if ( self::$changing || $new_status === $old_status || (int) $post->ID !== self::get_temporary_page_id() ) {
+			return;
+		}
+		if ( ! self::is_switched_on() ) {
+			return;
+		}
+
+		self::announce( 'publish' === $old_status );
+	}
+
+	/**
 	 * Whether a page is the one the plugin created (not a page the user chose).
 	 *
 	 * @param int $page_id Page ID.
@@ -96,9 +189,13 @@ class ARTP_Page_Creator {
 			if ( $page && 'page' === $page->post_type && 'trash' !== $page->post_status ) {
 				return $page;
 			}
+
+			// The stored page was trashed or deleted. Don't switch to another page
+			// behind the user's back; the admin notice tells them instead.
+			return null;
 		}
 
-		// Migration fallback: look up by the original slug.
+		// Migration fallback for installs from before the ID was stored: look up by the original slug.
 		$page = get_page_by_path( self::PAGE_SLUG );
 		if ( $page ) {
 			update_option( self::OPTION_PAGE_ID, $page->ID );
@@ -178,6 +275,13 @@ class ARTP_Page_Creator {
 	 * Publish the temporary page and turn the mode on.
 	 */
 	public static function activate_temporary_page() {
+		self::track( array( __CLASS__, 'do_activate' ) );
+	}
+
+	/**
+	 * Publish the temporary page and turn the mode on, without announcing it.
+	 */
+	private static function do_activate() {
 		$page = self::get_temporary_page();
 		if ( $page && 'publish' !== $page->post_status ) {
 			wp_update_post(
@@ -199,8 +303,12 @@ class ARTP_Page_Creator {
 	 * as it is, since it may hold real content.
 	 */
 	public static function deactivate_temporary_page() {
-		update_option( self::OPTION_ACTIVE, '0' );
-		self::retire_page( self::get_temporary_page_id() );
+		self::track(
+			function () {
+				update_option( self::OPTION_ACTIVE, '0' );
+				self::retire_page( self::get_temporary_page_id() );
+			}
+		);
 	}
 
 	/**
@@ -219,8 +327,22 @@ class ARTP_Page_Creator {
 			return;
 		}
 
-		self::retire_page( $old_page_id );
-		self::set_temporary_page_id( $page_id );
+		self::track(
+			function () use ( $old_page_id, $page_id ) {
+				self::retire_page( $old_page_id );
+				self::set_temporary_page_id( $page_id );
+			}
+		);
+	}
+
+	/**
+	 * Whether the mode is on but visitors see the site, because the temporary
+	 * page was trashed, unpublished or deleted.
+	 *
+	 * @return bool
+	 */
+	public static function is_page_missing() {
+		return self::is_switched_on() && self::get_temporary_page_id() && ! self::is_active();
 	}
 
 	/**

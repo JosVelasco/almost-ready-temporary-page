@@ -264,11 +264,15 @@ class ARTP_Abilities {
 			return new WP_Error( 'artp_invalid_page', __( 'That is not a published or draft page.', 'almost-ready-temporary-page' ) );
 		}
 
-		ARTP_Page_Creator::use_page( $page_id );
-		if ( ARTP_Page_Creator::is_switched_on() ) {
-			// Publish the new page so visitors see it right away.
-			ARTP_Page_Creator::activate_temporary_page();
-		}
+		ARTP_Page_Creator::track(
+			function () use ( $page_id ) {
+				ARTP_Page_Creator::use_page( $page_id );
+				if ( ARTP_Page_Creator::is_switched_on() ) {
+					// Publish the new page so visitors see it right away.
+					ARTP_Page_Creator::activate_temporary_page();
+				}
+			}
+		);
 
 		return self::get_status();
 	}

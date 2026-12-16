@@ -24,6 +24,61 @@ class ARTP_Admin_Notice {
 		add_action( 'admin_notices', array( __CLASS__, 'show_temporary_page_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_scripts' ) );
 		add_action( 'wp_ajax_artp_deactivate_temporary_page', array( __CLASS__, 'ajax_deactivate_temporary_page' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'show_missing_page_notice' ) );
+		add_action( 'admin_post_artp_keep_site_public', array( __CLASS__, 'keep_site_public' ) );
+	}
+
+	/**
+	 * Warn when the temporary page was trashed or unpublished while the mode is on.
+	 *
+	 * Visitors then see the site, which is easy to miss.
+	 */
+	public static function show_missing_page_notice() {
+		if ( ! current_user_can( 'manage_options' ) || ! ARTP_Page_Creator::is_page_missing() ) {
+			return;
+		}
+
+		$page = get_post( ARTP_Page_Creator::get_temporary_page_id() );
+
+		if ( ! $page ) {
+			$problem = __( 'The temporary page was deleted.', 'almost-ready-temporary-page' );
+		} elseif ( 'trash' === $page->post_status ) {
+			/* translators: %s: page title */
+			$problem = sprintf( __( 'The temporary page “%s” is in the trash.', 'almost-ready-temporary-page' ), get_the_title( $page ) );
+		} else {
+			/* translators: %s: page title */
+			$problem = sprintf( __( 'The temporary page “%s” is not published.', 'almost-ready-temporary-page' ), get_the_title( $page ) );
+		}
+
+		$keep_public_url = wp_nonce_url( admin_url( 'admin-post.php?action=artp_keep_site_public' ), 'artp_keep_site_public' );
+		?>
+		<div class="notice notice-error artp-missing-page-notice">
+			<p>
+				<strong><?php esc_html_e( 'Your site is public.', 'almost-ready-temporary-page' ); ?></strong>
+				<?php echo esc_html( $problem ); ?>
+				<?php esc_html_e( 'Visitors see the site instead of the temporary page.', 'almost-ready-temporary-page' ); ?>
+			</p>
+			<p>
+				<a href="<?php echo esc_url( ARTP_Settings_Page::get_settings_url() ); ?>" class="button button-primary"><?php esc_html_e( 'Show a temporary page again', 'almost-ready-temporary-page' ); ?></a>
+				<a href="<?php echo esc_url( $keep_public_url ); ?>" class="button"><?php esc_html_e( 'Keep the site public', 'almost-ready-temporary-page' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Turn the mode off after the temporary page went missing, so the warning goes away.
+	 */
+	public static function keep_site_public() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'almost-ready-temporary-page' ) );
+		}
+		check_admin_referer( 'artp_keep_site_public' );
+
+		ARTP_Page_Creator::deactivate_temporary_page();
+
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
 	}
 
 	/**
