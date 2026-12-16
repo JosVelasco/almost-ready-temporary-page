@@ -32,6 +32,7 @@ require_once ARTP_PLUGIN_DIR . 'includes/class-page-creator.php';
 require_once ARTP_PLUGIN_DIR . 'includes/class-settings-page.php';
 require_once ARTP_PLUGIN_DIR . 'includes/class-maintenance-mode.php';
 require_once ARTP_PLUGIN_DIR . 'includes/class-admin-notice.php';
+require_once ARTP_PLUGIN_DIR . 'includes/class-abilities.php';
 
 /**
  * Activation hook - Create the temporary page.
@@ -59,6 +60,7 @@ function artp_init() {
 	ARTP_Maintenance_Mode::init();
 	ARTP_Admin_Notice::init();
 	ARTP_Settings_Page::init();
+	ARTP_Abilities::init();
 }
 add_action( 'plugins_loaded', 'artp_init' );
 

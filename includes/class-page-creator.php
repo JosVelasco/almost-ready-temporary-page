@@ -171,7 +171,7 @@ class ARTP_Page_Creator {
 		}
 
 		// Installs from before 1.2.0 have no flag; the page status decides.
-		return '0' !== get_option( self::OPTION_ACTIVE, '1' );
+		return self::is_switched_on();
 	}
 
 	/**
@@ -201,6 +201,35 @@ class ARTP_Page_Creator {
 	public static function deactivate_temporary_page() {
 		update_option( self::OPTION_ACTIVE, '0' );
 		self::retire_page( self::get_temporary_page_id() );
+	}
+
+	/**
+	 * Use another page as the temporary page.
+	 *
+	 * The previous page goes back to draft if the plugin made it public, so it
+	 * doesn't stay public and untracked. Turning the mode on or off is up to
+	 * the caller.
+	 *
+	 * @param int $page_id Page ID.
+	 */
+	public static function use_page( $page_id ) {
+		$page_id     = (int) $page_id;
+		$old_page_id = self::get_temporary_page_id();
+		if ( ! $page_id || $page_id === $old_page_id ) {
+			return;
+		}
+
+		self::retire_page( $old_page_id );
+		self::set_temporary_page_id( $page_id );
+	}
+
+	/**
+	 * Whether the mode is switched on, even if no page is published yet.
+	 *
+	 * @return bool
+	 */
+	public static function is_switched_on() {
+		return '0' !== get_option( self::OPTION_ACTIVE, '1' );
 	}
 
 	/**

@@ -50,6 +50,20 @@ Go to **Settings > Almost Ready** to:
 * Assign any existing page as the temporary page
 * Optionally delete plugin data on uninstall
 
+## AI assistants (Abilities API)
+
+On WordPress 6.9 or later the plugin registers these abilities, so an AI assistant connected to the site (for example through the [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/)) or a REST client can manage the temporary page:
+
+| Ability | What it does |
+|---|---|
+| `almost-ready/get-status` | Whether visitors see the temporary page, and which page it is |
+| `almost-ready/list-pages` | Published and draft pages that can be used, with an optional `search` |
+| `almost-ready/set-page` | Choose the page visitors see (`page_id`) |
+| `almost-ready/activate` | Show the temporary page to visitors (`dry_run` optional) |
+| `almost-ready/deactivate` | Launch the site (`dry_run` optional) |
+
+All of them require the `manage_options` capability. REST: `/wp-json/wp-abilities/v1/abilities/<name>/run`.
+
 ## License
 
 GPL v2 or later

@@ -107,6 +107,18 @@ If a plugin needs a REST route for visitors, such as a contact form on the tempo
 
 If you switch away from the default "Almost Ready" page the plugin created, it is set to draft so it doesn't stay public. A page you chose yourself keeps its status, because it may have real content, both when you switch pages and when you turn the temporary page off. The exception is a draft that the plugin published for you: it goes back to draft. Nothing is deleted.
 
+= Can an AI assistant turn the temporary page on or off? =
+
+Yes, on WordPress 6.9 or later. The plugin registers abilities with the WordPress Abilities API, so an AI assistant connected to your site (for example through the MCP Adapter plugin) can:
+
+* `almost-ready/get-status` – check whether visitors see the temporary page, and which page it is
+* `almost-ready/list-pages` – list the pages you can use as the temporary page
+* `almost-ready/set-page` – choose which page visitors see
+* `almost-ready/activate` – show the temporary page to visitors
+* `almost-ready/deactivate` – launch the site
+
+Only administrators (users who can manage options) can use them. Turning the temporary page on or off accepts `dry_run`, which reports what would change without changing anything. The abilities are also available through the REST API at `/wp-json/wp-abilities/v1/`.
+
 = What makes this different from other maintenance plugins? =
 
 Almost Ready Temporary Page is the only plugin that uses native WordPress core blocks for the temporary page. Other plugins use custom builders or proprietary templates. This means your page is lightweight, future-proof, and works exactly like any other WordPress page.
@@ -119,6 +131,9 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 4. Settings > Almost Ready: turn the temporary page on or off and choose which page visitors see
 
 == Changelog ==
+
+= 1.3.0 =
+* New: AI assistants and other tools can manage the temporary page through the WordPress Abilities API (WordPress 6.9+): check its status, list and choose the page, and turn it on or off, with a dry run option. Only administrators can use them.
 
 = 1.2.1 =
 * Fix: With a block theme, a temporary page using grid, row or custom-width layouts now looks the same as in the editor. The layout styles those blocks need were missing on the temporary page.

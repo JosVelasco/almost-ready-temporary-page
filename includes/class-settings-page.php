@@ -187,10 +187,8 @@ class ARTP_Settings_Page {
 		update_option( 'artp_delete_on_uninstall', $delete_on_uninstall ? '1' : '' );
 
 		if ( $page_changed ) {
-			// Draft the old page if the plugin made it public, so it doesn't stay public and untracked.
 			// A page the user chose keeps its status, since it may hold real content.
-			ARTP_Page_Creator::retire_page( $old_page_id );
-			ARTP_Page_Creator::set_temporary_page_id( $page_id );
+			ARTP_Page_Creator::use_page( $page_id );
 		}
 
 		if ( $activate ) {
