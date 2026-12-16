@@ -4,7 +4,7 @@ Tags: temporary page, coming soon, maintenance mode, blocks, under construction
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -118,6 +118,9 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 
 == Changelog ==
 
+= 1.2.1 =
+* Fix: With a block theme, a temporary page using grid, row or custom-width layouts now looks the same as in the editor. The layout styles those blocks need were missing on the temporary page.
+
 = 1.2.0 =
 * New: The REST API is blocked for visitors while the temporary page is active, so posts and pages can't be read through /wp-json/. Use the `artp_rest_allowed_routes` filter to open specific routes.
 * New: The redirect and the temporary page send no-cache headers, so browsers and proxies don't keep showing them after you turn the mode off.
@@ -156,6 +159,9 @@ Almost Ready Temporary Page is the only plugin that uses native WordPress core b
 * Smart user detection
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Fixes grid, row and custom-width block layouts on the temporary page with block themes.
 
 = 1.2.0 =
 Blocks the REST API for visitors while the temporary page is active, and stops turning the mode off from unpublishing your own pages.
