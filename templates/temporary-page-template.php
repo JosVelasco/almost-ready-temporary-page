@@ -27,6 +27,20 @@ function artp_template_inline_styles() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'artp_template_inline_styles' );
+
+/*
+ * Render the content before wp_head(), as core's block template canvas does:
+ * block themes print the layout styles that blocks store while rendering
+ * (grid, flex, custom content widths) in the head, so content rendered after
+ * wp_head() would lose them.
+ */
+$artp_content = '';
+while ( have_posts() ) :
+	the_post();
+	ob_start();
+	the_content();
+	$artp_content .= ob_get_clean();
+endwhile;
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -38,17 +52,9 @@ add_action( 'wp_enqueue_scripts', 'artp_template_inline_styles' );
 </head>
 <body <?php body_class(); ?>>
 	<?php wp_body_open(); ?>
-	<?php
-	// Output the page content.
-	while ( have_posts() ) :
-		the_post();
-		?>
-		<div class="wp-site-blocks">
-			<?php the_content(); ?>
-		</div>
-		<?php
-	endwhile;
-	?>
+	<div class="wp-site-blocks">
+		<?php echo $artp_content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered post content, as the_content() prints it. ?>
+	</div>
 	<?php wp_footer(); ?>
 </body>
 </html>
