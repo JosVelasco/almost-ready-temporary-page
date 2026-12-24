@@ -35,9 +35,19 @@ require_once ARTP_PLUGIN_DIR . 'includes/class-admin-notice.php';
 require_once ARTP_PLUGIN_DIR . 'includes/class-abilities.php';
 
 /**
- * Activation hook - Create the temporary page.
+ * Activation hook - Create the temporary page and turn the mode on.
+ *
+ * Network activation turns no site on, since that would hide every site in
+ * the network at once. Each site's admin turns it on in Settings, which
+ * creates the page on that site.
+ *
+ * @param bool $network_wide Whether the plugin is being network activated.
  */
-function artp_activate_plugin() {
+function artp_activate_plugin( $network_wide = false ) {
+	if ( $network_wide ) {
+		return;
+	}
+
 	ARTP_Page_Creator::create_temporary_page();
 	ARTP_Page_Creator::activate_temporary_page();
 	flush_rewrite_rules();
@@ -45,9 +55,16 @@ function artp_activate_plugin() {
 register_activation_hook( __FILE__, 'artp_activate_plugin' );
 
 /**
- * Deactivation hook - Set page to draft.
+ * Deactivation hook - Turn the mode off and set the plugin's page to draft.
+ *
+ * @param bool $network_wide Whether the plugin is being network deactivated.
  */
-function artp_deactivate_plugin() {
+function artp_deactivate_plugin( $network_wide = false ) {
+	if ( $network_wide ) {
+		ARTP_Page_Creator::deactivate_on_all_sites();
+		return;
+	}
+
 	ARTP_Page_Creator::deactivate_temporary_page();
 	flush_rewrite_rules();
 }

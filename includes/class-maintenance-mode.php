@@ -29,6 +29,22 @@ class ARTP_Maintenance_Mode {
 	}
 
 	/**
+	 * Whether the current user sees the site instead of the temporary page.
+	 *
+	 * On multisite, a login works across the network, so being logged in is
+	 * not enough: the user must belong to this site, or be a super admin.
+	 *
+	 * @return bool
+	 */
+	public static function can_view_site() {
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+
+		return ! is_multisite() || is_user_member_of_blog() || is_super_admin();
+	}
+
+	/**
 	 * Stop random content redirects (WordPress 7.2+) for visitors.
 	 *
 	 * Random content redirects (e.g. /random/) are sent before template_redirect,
@@ -39,7 +55,7 @@ class ARTP_Maintenance_Mode {
 	 * @return array Modified query variables.
 	 */
 	public static function disable_random_redirect( $query_vars ) {
-		if ( ! isset( $query_vars['random'] ) || is_user_logged_in() ) {
+		if ( ! isset( $query_vars['random'] ) || self::can_view_site() ) {
 			return $query_vars;
 		}
 
@@ -55,8 +71,8 @@ class ARTP_Maintenance_Mode {
 	 *
 	 * Without this, visitors could read posts and pages through /wp-json/
 	 * even though the rest of the site shows the temporary page. Logged-in
-	 * users and requests authenticated another way (e.g. application
-	 * passwords) are not affected.
+	 * users of this site and requests authenticated another way (e.g.
+	 * application passwords) are not affected.
 	 *
 	 * Routes can be opened for visitors with the `artp_rest_allowed_routes`
 	 * filter, e.g. a form plugin's namespace such as '/contact-form-7/v1'.
@@ -66,7 +82,7 @@ class ARTP_Maintenance_Mode {
 	 */
 	public static function restrict_rest_api( $result ) {
 		// Respect a result another authentication method already returned.
-		if ( null !== $result || is_user_logged_in() ) {
+		if ( null !== $result || self::can_view_site() ) {
 			return $result;
 		}
 
@@ -106,8 +122,8 @@ class ARTP_Maintenance_Mode {
 	 * Show the temporary page to non-logged-in users.
 	 */
 	public static function show_temporary_page() {
-		// Don't show to logged-in users.
-		if ( is_user_logged_in() ) {
+		// Don't show to logged-in users of this site.
+		if ( self::can_view_site() ) {
 			return;
 		}
 

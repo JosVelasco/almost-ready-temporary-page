@@ -131,6 +131,10 @@ Yes. The plugin fires `artp_activated` when visitors start seeing the temporary 
 
 Visitors then see your site, so the plugin shows a warning in the admin with two options: choose a temporary page again, or keep the site public.
 
+= Does it work on multisite? =
+
+Yes. Each site has its own temporary page and its own setting. Network activating the plugin doesn't hide any site: each site's admin turns it on under Settings > Almost Ready, which creates the page on that site. Only users of that site, and super admins, get past the temporary page; being logged in to another site in the network isn't enough. Network deactivating the plugin turns it off on every site.
+
 = What makes this different from other maintenance plugins? =
 
 Almost Ready Temporary Page is the only plugin that uses native WordPress core blocks for the temporary page. Other plugins use custom builders or proprietary templates. This means your page is lightweight, future-proof, and works exactly like any other WordPress page.

@@ -201,7 +201,9 @@ class ARTP_Page_Creator {
 	/**
 	 * Store the page ID for installs from before 1.1.0, which found the page by its slug.
 	 *
-	 * Runs once: afterwards the option exists, even if it is 0.
+	 * Runs once: afterwards the option exists, even if it is 0. A site with no
+	 * page yet starts with the mode off, e.g. a site in a network where the
+	 * plugin was network activated, so choosing a page doesn't turn it on.
 	 */
 	public static function maybe_migrate() {
 		if ( false !== get_option( self::OPTION_PAGE_ID ) ) {
@@ -210,6 +212,9 @@ class ARTP_Page_Creator {
 
 		$page = get_page_by_path( self::PAGE_SLUG );
 		add_option( self::OPTION_PAGE_ID, $page ? $page->ID : 0 );
+		if ( ! $page ) {
+			add_option( self::OPTION_ACTIVE, '0' );
+		}
 	}
 
 	/**
@@ -302,6 +307,13 @@ class ARTP_Page_Creator {
 	 * Publish the temporary page and turn the mode on, without announcing it.
 	 */
 	private static function do_activate() {
+		// A site that never had a page gets the default one, e.g. a site in a
+		// network where the plugin was network activated. A stored page that
+		// went missing is not replaced; the admin notice reports it.
+		if ( ! self::get_temporary_page_id() ) {
+			self::create_temporary_page();
+		}
+
 		$page = self::get_temporary_page();
 		if ( $page && 'publish' !== $page->post_status ) {
 			wp_update_post(
@@ -353,6 +365,30 @@ class ARTP_Page_Creator {
 				self::set_temporary_page_id( $page_id );
 			}
 		);
+	}
+
+	/**
+	 * Turn the mode off on every site of the current network that used the plugin.
+	 *
+	 * Used when the plugin is network deactivated, which only runs the
+	 * deactivation hook on the main site.
+	 */
+	public static function deactivate_on_all_sites() {
+		$site_ids = get_sites(
+			array(
+				'fields'     => 'ids',
+				'number'     => 0,
+				'network_id' => get_current_network_id(),
+			)
+		);
+
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( $site_id );
+			if ( self::get_temporary_page_id() || false !== get_option( self::OPTION_ACTIVE ) ) {
+				self::deactivate_temporary_page();
+			}
+			restore_current_blog();
+		}
 	}
 
 	/**
