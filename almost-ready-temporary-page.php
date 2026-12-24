@@ -37,15 +37,16 @@ require_once ARTP_PLUGIN_DIR . 'includes/class-abilities.php';
 /**
  * Activation hook - Create the temporary page and turn the mode on.
  *
- * Network activation turns no site on, since that would hide every site in
- * the network at once. Each site's admin turns it on in Settings, which
- * creates the page on that site.
+ * Network activation turns it on for the main site only, since turning it on
+ * everywhere would hide every site in the network at once. Each other site's
+ * admin turns it on in Settings, which creates the page on that site.
  *
  * @param bool $network_wide Whether the plugin is being network activated.
  */
 function artp_activate_plugin( $network_wide = false ) {
 	if ( $network_wide ) {
-		return;
+		// Tell the super admin which site is now hidden. See ARTP_Admin_Notice.
+		update_site_option( 'artp_network_activated', '1' );
 	}
 
 	ARTP_Page_Creator::create_temporary_page();

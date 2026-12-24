@@ -27,6 +27,8 @@ function artp_uninstall_site() {
 }
 
 if ( is_multisite() ) {
+	delete_site_option( 'artp_network_activated' );
+
 	// The plugin files are shared by every site, so check them all.
 	foreach ( get_sites(
 		array(

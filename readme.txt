@@ -133,7 +133,7 @@ Visitors then see your site, so the plugin shows a warning in the admin with two
 
 = Does it work on multisite? =
 
-Yes. Each site has its own temporary page and its own setting. Network activating the plugin doesn't hide any site: each site's admin turns it on under Settings > Almost Ready, which creates the page on that site. Only users of that site, and super admins, get past the temporary page; being logged in to another site in the network isn't enough. Network deactivating the plugin turns it off on every site.
+Yes. Each site has its own temporary page and its own setting. Network activating the plugin turns the temporary page on for the main site only, and a notice in the Network Admin says so. Every other site stays public until its admin turns it on under Settings > Almost Ready, which creates the page on that site. Only users of that site, and super admins, get past the temporary page; being logged in to another site in the network isn't enough. Network deactivating the plugin turns it off on every site.
 
 = What makes this different from other maintenance plugins? =
 

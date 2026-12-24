@@ -22,6 +22,7 @@ class ARTP_Admin_Notice {
 	 */
 	public static function init() {
 		add_action( 'admin_notices', array( __CLASS__, 'show_temporary_page_notice' ) );
+		add_action( 'network_admin_notices', array( __CLASS__, 'show_network_activation_notice' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_scripts' ) );
 		add_action( 'wp_ajax_artp_deactivate_temporary_page', array( __CLASS__, 'ajax_deactivate_temporary_page' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'show_missing_page_notice' ) );
@@ -129,6 +130,40 @@ class ARTP_Admin_Notice {
 						<?php esc_html_e( 'Settings', 'almost-ready-temporary-page' ); ?>
 					</a>
 				</div>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Explain, once, what network activation turned on.
+	 *
+	 * Network activation turns the temporary page on for the main site only;
+	 * the other sites keep their own setting.
+	 */
+	public static function show_network_activation_notice() {
+		if ( ! get_site_option( 'artp_network_activated' ) || ! current_user_can( 'manage_network_plugins' ) ) {
+			return;
+		}
+
+		delete_site_option( 'artp_network_activated' );
+
+		$main_site_id = get_main_site_id();
+		?>
+		<div class="notice notice-warning is-dismissible">
+			<p>
+				<strong><?php esc_html_e( '✨ Almost Ready is on for the main site.', 'almost-ready-temporary-page' ); ?></strong>
+				<?php
+				echo wp_kses(
+					sprintf(
+						/* translators: 1: main site name, 2: URL of the main site's Almost Ready settings */
+						__( 'Visitors to %1$s now see the temporary page. Other sites are not affected: each site turns it on or off under Settings &gt; Almost Ready. <a href="%2$s">Open the main site\'s settings</a>', 'almost-ready-temporary-page' ),
+						esc_html( get_blog_option( $main_site_id, 'blogname' ) ),
+						esc_url( get_admin_url( $main_site_id, 'options-general.php?page=almost-ready-settings' ) )
+					),
+					array( 'a' => array( 'href' => array() ) )
+				);
+				?>
 			</p>
 		</div>
 		<?php
