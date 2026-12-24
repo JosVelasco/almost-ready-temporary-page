@@ -4,6 +4,8 @@
  * Plugin URI: https://github.com/JosVelasco/almost-ready-temporary-page
  * Description: A simple plugin that displays a customizable temporary page to visitors while allowing logged-in users to work on the site. Fully editable using native WordPress blocks.
  * Version: 1.3.0
+ * Requires at least: 6.4
+ * Requires PHP: 7.4
  * Author: Jos Velasco
  * Author URI: https://josvelasco.com
  * License: GPL v2 or later

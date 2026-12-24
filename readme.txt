@@ -1,7 +1,7 @@
 === Almost Ready Temporary Page ===
 Contributors: josvelasco
 Tags: temporary page, coming soon, maintenance mode, blocks, under construction
-Requires at least: 6.0
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.3.0
