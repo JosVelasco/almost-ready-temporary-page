@@ -36,7 +36,7 @@ class ARTP_Maintenance_Mode {
 	 *
 	 * @return bool
 	 */
-	public static function can_view_site() {
+	public static function can_view_site(): bool {
 		if ( ! is_user_logged_in() ) {
 			return false;
 		}
@@ -106,7 +106,7 @@ class ARTP_Maintenance_Mode {
 
 		foreach ( $allowed_routes as $allowed_route ) {
 			$allowed_route = '/' . trim( (string) $allowed_route, '/' );
-			if ( $route === $allowed_route || 0 === strpos( $route, trailingslashit( $allowed_route ) ) ) {
+			if ( $route === $allowed_route || str_starts_with( $route, trailingslashit( $allowed_route ) ) ) {
 				return $result;
 			}
 		}
@@ -178,7 +178,7 @@ class ARTP_Maintenance_Mode {
 	 *
 	 * @return bool
 	 */
-	private static function is_temporary_page_view() {
+	private static function is_temporary_page_view(): bool {
 		$page_id = ARTP_Page_Creator::get_temporary_page_id();
 		if ( ! $page_id || ! is_page( $page_id ) ) {
 			return false;

@@ -284,7 +284,7 @@ class ARTP_Abilities {
 	 * @param array|null $input      Ability input.
 	 * @return array
 	 */
-	private static function change_result( $was_active, $want, $input ) {
+	private static function change_result( bool $was_active, bool $want, ?array $input ): array {
 		$dry_run = ! empty( $input['dry_run'] );
 		$changed = $was_active !== $want;
 
@@ -304,7 +304,7 @@ class ARTP_Abilities {
 	 * @param bool $dry_run Whether nothing was actually changed.
 	 * @return string
 	 */
-	private static function change_message( $want, $changed, $dry_run ) {
+	private static function change_message( bool $want, bool $changed, bool $dry_run ): string {
 		if ( ! $changed ) {
 			return $want
 				? __( 'The temporary page was already on. Nothing changed.', 'almost-ready-temporary-page' )
@@ -326,7 +326,7 @@ class ARTP_Abilities {
 	 * @param WP_Post $page Page.
 	 * @return array
 	 */
-	private static function page_data( $page ) {
+	private static function page_data( WP_Post $page ): array {
 		return array(
 			'id'                => $page->ID,
 			'title'             => get_the_title( $page ),
@@ -346,7 +346,7 @@ class ARTP_Abilities {
 	 * @param bool $idempotent  Whether repeating the call changes nothing more.
 	 * @return array
 	 */
-	private static function meta( $readonly, $destructive, $idempotent ) {
+	private static function meta( bool $readonly, bool $destructive, bool $idempotent ): array {
 		return array(
 			'annotations'  => array(
 				'readonly'    => $readonly,
@@ -364,7 +364,7 @@ class ARTP_Abilities {
 	 *
 	 * @return array
 	 */
-	private static function dry_run_schema() {
+	private static function dry_run_schema(): array {
 		return array(
 			'type'                 => 'object',
 			'default'              => array(),
@@ -384,7 +384,7 @@ class ARTP_Abilities {
 	 *
 	 * @return array
 	 */
-	private static function status_schema() {
+	private static function status_schema(): array {
 		return array(
 			'type'       => 'object',
 			'properties' => array(
@@ -414,7 +414,7 @@ class ARTP_Abilities {
 	 * @param array $status_schema Status schema.
 	 * @return array
 	 */
-	private static function change_schema( $status_schema ) {
+	private static function change_schema( array $status_schema ): array {
 		return array(
 			'type'       => 'object',
 			'properties' => array(

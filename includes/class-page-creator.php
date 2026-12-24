@@ -58,7 +58,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @var bool
 	 */
-	private static $changing = false;
+	private static bool $changing = false;
 
 	/**
 	 * Hook into page status changes made outside the plugin.
@@ -76,7 +76,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @param callable $change The change.
 	 */
-	public static function track( $change ) {
+	public static function track( callable $change ): void {
 		if ( self::$changing ) {
 			$change();
 			return;
@@ -97,7 +97,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @param bool $was_active Whether visitors saw the temporary page before.
 	 */
-	private static function announce( $was_active ) {
+	private static function announce( bool $was_active ): void {
 		$is_active = self::is_active();
 		if ( $is_active === $was_active ) {
 			return;
@@ -152,7 +152,7 @@ class ARTP_Page_Creator {
 	 * @param int $page_id Page ID.
 	 * @return bool
 	 */
-	public static function is_plugin_page( $page_id ) {
+	public static function is_plugin_page( int $page_id ): bool {
 		return $page_id && '1' === get_post_meta( $page_id, self::META_PLUGIN_PAGE, true );
 	}
 
@@ -161,7 +161,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return int Page ID, or 0 if not set.
 	 */
-	public static function get_temporary_page_id() {
+	public static function get_temporary_page_id(): int {
 		return (int) get_option( self::OPTION_PAGE_ID, 0 );
 	}
 
@@ -170,8 +170,8 @@ class ARTP_Page_Creator {
 	 *
 	 * @param int $page_id The page ID to store.
 	 */
-	public static function set_temporary_page_id( $page_id ) {
-		update_option( self::OPTION_PAGE_ID, (int) $page_id );
+	public static function set_temporary_page_id( int $page_id ): void {
+		update_option( self::OPTION_PAGE_ID, $page_id );
 	}
 
 	/**
@@ -182,7 +182,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return WP_Post|null The temporary page post object or null.
 	 */
-	public static function get_temporary_page() {
+	public static function get_temporary_page(): ?WP_Post {
 		$page_id = self::get_temporary_page_id();
 
 		if ( $page_id ) {
@@ -205,7 +205,7 @@ class ARTP_Page_Creator {
 	 * page yet starts with the mode off, e.g. a site in a network where the
 	 * plugin was network activated, so choosing a page doesn't turn it on.
 	 */
-	public static function maybe_migrate() {
+	public static function maybe_migrate(): void {
 		if ( false !== get_option( self::OPTION_PAGE_ID ) ) {
 			return;
 		}
@@ -223,7 +223,7 @@ class ARTP_Page_Creator {
 	 * @param int $page_id Page ID.
 	 * @return bool
 	 */
-	public static function is_usable_page( $page_id ) {
+	public static function is_usable_page( int $page_id ): bool {
 		$page = $page_id ? get_post( $page_id ) : null;
 
 		return $page && 'page' === $page->post_type && in_array( $page->post_status, array( 'publish', 'draft' ), true );
@@ -286,7 +286,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return bool
 	 */
-	public static function is_active() {
+	public static function is_active(): bool {
 		$page = self::get_temporary_page();
 		if ( ! $page || 'publish' !== $page->post_status ) {
 			return false;
@@ -299,14 +299,14 @@ class ARTP_Page_Creator {
 	/**
 	 * Publish the temporary page and turn the mode on.
 	 */
-	public static function activate_temporary_page() {
+	public static function activate_temporary_page(): void {
 		self::track( array( __CLASS__, 'do_activate' ) );
 	}
 
 	/**
 	 * Publish the temporary page and turn the mode on, without announcing it.
 	 */
-	private static function do_activate() {
+	private static function do_activate(): void {
 		// A site that never had a page gets the default one, e.g. a site in a
 		// network where the plugin was network activated. A stored page that
 		// went missing is not replaced; the admin notice reports it.
@@ -334,7 +334,7 @@ class ARTP_Page_Creator {
 	 * The plugin's own page goes back to draft. A page the user chose stays
 	 * as it is, since it may hold real content.
 	 */
-	public static function deactivate_temporary_page() {
+	public static function deactivate_temporary_page(): void {
 		self::track(
 			function () {
 				update_option( self::OPTION_ACTIVE, '0' );
@@ -352,8 +352,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @param int $page_id Page ID.
 	 */
-	public static function use_page( $page_id ) {
-		$page_id     = (int) $page_id;
+	public static function use_page( int $page_id ): void {
 		$old_page_id = self::get_temporary_page_id();
 		if ( ! $page_id || $page_id === $old_page_id ) {
 			return;
@@ -373,7 +372,7 @@ class ARTP_Page_Creator {
 	 * Used when the plugin is network deactivated, which only runs the
 	 * deactivation hook on the main site.
 	 */
-	public static function deactivate_on_all_sites() {
+	public static function deactivate_on_all_sites(): void {
 		$site_ids = get_sites(
 			array(
 				'fields'     => 'ids',
@@ -397,7 +396,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return bool
 	 */
-	public static function is_page_missing() {
+	public static function is_page_missing(): bool {
 		return self::is_switched_on() && self::get_temporary_page_id() && ! self::is_active();
 	}
 
@@ -406,7 +405,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return bool
 	 */
-	public static function is_switched_on() {
+	public static function is_switched_on(): bool {
 		return '0' !== get_option( self::OPTION_ACTIVE, '1' );
 	}
 
@@ -418,7 +417,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @param int $page_id Page ID.
 	 */
-	public static function retire_page( $page_id ) {
+	public static function retire_page( int $page_id ): void {
 		if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) {
 			return;
 		}
@@ -442,7 +441,7 @@ class ARTP_Page_Creator {
 	 *
 	 * @return string Block content.
 	 */
-	private static function get_default_content() {
+	private static function get_default_content(): string {
 		$content = '<!-- wp:cover {"isUserOverlayColor":true,"minHeight":100,"minHeightUnit":"vh","customGradient":"linear-gradient(135deg,rgb(74,29,150) 0%,rgb(139,92,246) 100%)","align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50","left":"var:preset|spacing|50","right":"var:preset|spacing|50"}}}} -->
 <div class="wp-block-cover alignfull" style="padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50);min-height:100vh"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim has-background-gradient" style="background:linear-gradient(135deg,rgb(74,29,150) 0%,rgb(139,92,246) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"layout":{"type":"constrained","contentSize":"600px"}} -->
 <div class="wp-block-group"><!-- wp:heading {"level":1,"style":{"typography":{"textAlign":"center"},"elements":{"link":{"color":{"text":"var:preset|color|white"}}}},"textColor":"white","fontSize":"x-large"} -->
