@@ -137,7 +137,7 @@ Yes. Each site has its own temporary page and its own setting. Network activatin
 
 = What makes this different from other maintenance plugins? =
 
-Almost Ready Temporary Page is the only plugin that uses native WordPress core blocks for the temporary page. Other plugins use custom builders or proprietary templates. This means your page is lightweight, future-proof, and works exactly like any other WordPress page.
+The temporary page is a regular WordPress page made of core blocks. There's no builder or template system to learn: edit it like any other page, and it keeps working as WordPress evolves.
 
 == Screenshots ==
 
