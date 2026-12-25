@@ -4,7 +4,7 @@ Tags: temporary page, coming soon, maintenance mode, blocks, under construction
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,12 @@ The temporary page is a regular WordPress page made of core blocks. There's no b
 
 == Changelog ==
 
+= 1.4.0 =
+* New: Multisite support. Each site has its own temporary page and setting. Network activating the plugin turns the temporary page on for the main site only, and a notice in the Network Admin says so. Other sites stay public until their admin turns it on. Network deactivating turns it off on every site.
+* Fix: On multisite, being logged in to another site in the network no longer gets past a site's temporary page or REST API block. Only users of that site and super admins do.
+* Fix: Uninstalling on a network removes the plugin's data from every site that opted in to deletion.
+* Changed: Requires WordPress 6.4 or later. The plugin header now declares the WordPress and PHP minimums, so WordPress won't activate it on older versions.
+
 = 1.3.0 =
 * New: AI assistants and other tools can manage the temporary page through the WordPress Abilities API (WordPress 6.9+): check its status, list and choose the page, and turn it on or off, with a dry run option. Only administrators can use them.
 * New: The `artp_activated` and `artp_deactivated` actions fire when the temporary page turns on or off, so other plugins can react, for example to clear a page cache at launch.
@@ -197,6 +203,9 @@ The temporary page is a regular WordPress page made of core blocks. There's no b
 * Smart user detection
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds multisite support and requires WordPress 6.4 or later.
 
 = 1.3.0 =
 Lets AI assistants manage the temporary page, adds launch hooks for cache plugins, and warns you if the temporary page is trashed while the mode is on.
