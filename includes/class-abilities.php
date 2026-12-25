@@ -30,7 +30,7 @@ class ARTP_Abilities {
 	 * Hook into the Abilities API when it is available.
 	 */
 	public static function init() {
-		if ( ! function_exists( 'wp_register_ability' ) ) {
+		if ( ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) ) {
 			return;
 		}
 
